@@ -1,0 +1,1726 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Gupta Canteen — Order Menu</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    :root {
+      --bg: #fdfbf9;
+      --surface: #ffffff;
+      --surface-alt: #f6eff1;
+      --ink: #241218;
+      --muted: #6b535b;
+      --line: #eadde1;
+      --maroon: #4a1525;
+      --maroon-mid: #6b1d36;
+      --gold: #b47b22;
+      --gold-soft: #fef6e6;
+      --emerald-bright: #15803d;
+      --red: #b91c1c;
+      --red-soft: #fef2f2;
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      padding-bottom: 108px;
+      line-height: 1.42;
+    }
+
+    /* Header */
+    .header {
+      background: linear-gradient(155deg, var(--maroon) 0%, var(--maroon-mid) 100%);
+      color: #fffafb;
+      padding: 18px 16px 18px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      border-bottom: 2px solid rgba(212, 163, 89, 0.42);
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 1.26rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+    }
+
+    .brand-sub {
+      margin: 3px 0 0;
+      font-size: 0.78rem;
+      color: #f3dce3;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .status-open {
+      background: rgba(16, 185, 129, 0.18);
+      color: #a7f3d0;
+      border: 1px solid rgba(167, 243, 208, 0.38);
+    }
+
+    .status-closed {
+      background: rgba(254, 202, 202, 0.18);
+      color: #fecaca;
+      border: 1px solid rgba(254, 202, 202, 0.4);
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .min-banner {
+      margin-top: 12px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 10px;
+      padding: 8px 11px;
+      font-size: 0.75rem;
+      color: #fde68a;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Trial Lock Card */
+    .trial-lock-card {
+      margin: 18px 16px;
+      background: var(--surface);
+      border: 1.5px solid #e5b869;
+      border-radius: 16px;
+      padding: 20px 16px;
+      text-align: center;
+      display: none;
+    }
+
+    .trial-lock-card.show {
+      display: block;
+    }
+
+    .trial-lock-badge {
+      display: inline-block;
+      background: var(--gold-soft);
+      color: var(--gold);
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    .trial-lock-title {
+      margin: 0 0 6px;
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--maroon);
+    }
+
+    .trial-lock-text {
+      margin: 0;
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+
+    /* Search & Categories */
+    .controls {
+      padding: 13px 16px 5px;
+    }
+
+    .search-box {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      font-size: 0.92rem;
+      color: var(--ink);
+      outline: none;
+    }
+
+    .search-box:focus {
+      border-color: var(--maroon-mid);
+    }
+
+    .cat-bar {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 10px 16px 8px;
+      scrollbar-width: none;
+    }
+
+    .cat-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .cat-btn {
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .cat-btn.active {
+      background: var(--maroon);
+      color: #ffffff;
+      border-color: var(--maroon);
+    }
+
+    /* Section & Menu Cards */
+    .section-wrap {
+      padding: 6px 16px;
+    }
+
+    .section-heading {
+      font-size: 1rem;
+      font-weight: 800;
+      margin: 10px 0 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: var(--maroon);
+    }
+
+    .section-count {
+      font-size: 0.74rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .item-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 12px 13px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .item-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .item-cat-tag {
+      display: inline-block;
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--gold);
+      background: var(--gold-soft);
+      padding: 2px 7px;
+      border-radius: 6px;
+      margin-bottom: 4px;
+    }
+
+    .item-name {
+      margin: 0;
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .item-desc {
+      margin: 3px 0 0;
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    .variant-group {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      align-items: flex-end;
+      flex-shrink: 0;
+    }
+
+    .variant-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .variant-label {
+      font-size: 0.75rem;
+      color: var(--muted);
+      font-weight: 600;
+      text-align: right;
+    }
+
+    .price-text {
+      font-weight: 800;
+      color: var(--ink);
+      font-size: 0.9rem;
+      min-width: 44px;
+      text-align: right;
+    }
+
+    .add-btn {
+      background: var(--surface-alt);
+      color: var(--maroon);
+      border: 1px solid #dcc6cd;
+      border-radius: 9px;
+      padding: 6px 12px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .qty-box {
+      display: inline-flex;
+      align-items: center;
+      background: var(--maroon);
+      color: #ffffff;
+      border-radius: 9px;
+      overflow: hidden;
+    }
+
+    .qty-btn {
+      background: transparent;
+      border: none;
+      color: #ffffff;
+      width: 26px;
+      height: 28px;
+      font-size: 0.95rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .qty-num {
+      padding: 0 6px;
+      font-size: 0.82rem;
+      font-weight: 800;
+    }
+
+    /* Sticky Bottom Cart Bar */
+    .cart-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--maroon);
+      color: #ffffff;
+      padding: 12px 16px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      z-index: 30;
+      border-top: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 -6px 22px rgba(74, 21, 37, 0.28);
+    }
+
+    .cart-bar.visible {
+      display: flex;
+    }
+
+    .cart-summary-title {
+      font-size: 0.95rem;
+      font-weight: 800;
+    }
+
+    .cart-summary-sub {
+      font-size: 0.74rem;
+      color: #fde68a;
+    }
+
+    .cart-summary-sub.warn {
+      color: #fecaca;
+      font-weight: 700;
+    }
+
+    .checkout-open-btn {
+      background: #c2882b;
+      color: #ffffff;
+      border: none;
+      border-radius: 11px;
+      padding: 11px 16px;
+      font-size: 0.86rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .checkout-open-btn:disabled {
+      background: #6b535b;
+      cursor: not-allowed;
+      opacity: 0.75;
+    }
+
+    /* Modal / Drawer */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(36, 18, 24, 0.64);
+      display: none;
+      align-items: flex-end;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-sheet {
+      background: var(--bg);
+      width: 100%;
+      max-height: 92vh;
+      overflow-y: auto;
+      border-top-left-radius: 20px;
+      border-top-right-radius: 20px;
+      padding: 18px 16px 28px;
+    }
+
+    .modal-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 1.12rem;
+      font-weight: 800;
+      color: var(--maroon);
+    }
+
+    .close-btn {
+      background: var(--surface-alt);
+      border: 1px solid var(--line);
+      color: var(--ink);
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      font-size: 0.95rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .box-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 13px;
+      margin-bottom: 12px;
+    }
+
+    .box-header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .box-label-main {
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: var(--maroon);
+      display: block;
+    }
+
+    .clear-cart-btn {
+      background: transparent;
+      border: none;
+      color: var(--red);
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 2px 4px;
+    }
+
+    .cart-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 0;
+      border-bottom: 1px dashed var(--line);
+      font-size: 0.84rem;
+      gap: 8px;
+    }
+
+    .cart-line:last-child {
+      border-bottom: none;
+    }
+
+    .field-group {
+      margin-bottom: 11px;
+    }
+
+    .field-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      margin-bottom: 5px;
+      color: var(--ink);
+    }
+
+    .input-control,
+    .select-control {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid #d6c3c9;
+      background: #ffffff;
+      font-size: 0.9rem;
+      color: var(--ink);
+      outline: none;
+    }
+
+    .input-control:focus,
+    .select-control:focus {
+      border-color: var(--maroon-mid);
+    }
+
+    .conditional-box {
+      background: var(--gold-soft);
+      border: 1px solid #e5b869;
+      border-radius: 11px;
+      padding: 11px;
+      margin-top: 8px;
+      margin-bottom: 11px;
+      display: none;
+    }
+
+    .conditional-box.show {
+      display: block;
+    }
+
+    .pay-options {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+    }
+
+    .pay-option-btn {
+      border: 1.5px solid #d6c3c9;
+      background: #ffffff;
+      border-radius: 11px;
+      padding: 10px;
+      text-align: left;
+      cursor: pointer;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .pay-option-btn.active {
+      border-color: var(--maroon);
+      background: var(--surface-alt);
+      color: var(--maroon);
+    }
+
+    .upi-box {
+      display: none;
+      margin-top: 10px;
+      background: #fcf9fa;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 0.8rem;
+    }
+
+    .upi-box.show {
+      display: block;
+    }
+
+    .upi-amount-banner {
+      background: var(--maroon);
+      color: #fde68a;
+      padding: 8px 11px;
+      border-radius: 9px;
+      font-weight: 800;
+      font-size: 0.84rem;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* QR Display Card */
+    .qr-card {
+      background: #ffffff;
+      border: 1.5px solid var(--line);
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+      margin-bottom: 10px;
+    }
+
+    .qr-card-header {
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: var(--maroon);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 8px;
+    }
+
+    .qr-canvas-holder {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px;
+      background: #ffffff;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .qr-canvas-holder img,
+    .qr-canvas-holder canvas {
+      display: block;
+      width: 176px !important;
+      height: 176px !important;
+    }
+
+    .qr-action-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .qr-secondary-btn {
+      background: var(--surface-alt);
+      color: var(--maroon);
+      border: 1px solid #d6c3c9;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .qr-download-btn {
+      background: var(--maroon);
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .upi-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #ffffff;
+      border: 1px solid #d6c3c9;
+      padding: 8px 10px;
+      border-radius: 8px;
+      margin: 6px 0 9px;
+      font-weight: 700;
+      word-break: break-all;
+    }
+
+    .copy-btn {
+      background: var(--maroon);
+      color: #ffffff;
+      border: none;
+      border-radius: 7px;
+      padding: 6px 10px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .upi-app-btn {
+      display: block;
+      width: 100%;
+      text-align: center;
+      text-decoration: none;
+      background: var(--gold);
+      color: #ffffff;
+      border-radius: 9px;
+      padding: 10px 12px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    /* Enlarged QR Popup Lightbox */
+    .qr-lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(24, 10, 15, 0.86);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 90;
+    }
+
+    .qr-lightbox.open {
+      display: flex;
+    }
+
+    .qr-lightbox-card {
+      background: #ffffff;
+      color: var(--ink);
+      width: 100%;
+      max-width: 340px;
+      border-radius: 18px;
+      padding: 18px 16px;
+      text-align: center;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+    }
+
+    .qr-lightbox-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .qr-lightbox-title {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--maroon);
+    }
+
+    .qr-lightbox-box {
+      display: inline-flex;
+      padding: 12px;
+      background: #ffffff;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      margin: 6px auto 10px;
+    }
+
+    .qr-lightbox-box img,
+    .qr-lightbox-box canvas {
+      width: 230px !important;
+      height: 230px !important;
+      display: block;
+    }
+
+    .qr-lightbox-amt {
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: var(--gold);
+      margin-bottom: 4px;
+    }
+
+    .qr-lightbox-upi {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 700;
+      word-break: break-all;
+      margin-bottom: 10px;
+    }
+
+    .total-summary-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 1rem;
+      font-weight: 800;
+      padding-top: 8px;
+      border-top: 1px solid var(--line);
+      margin-top: 6px;
+      color: var(--maroon);
+    }
+
+    .confirm-send-btn {
+      width: 100%;
+      background: var(--emerald-bright);
+      color: #ffffff;
+      border: none;
+      border-radius: 12px;
+      padding: 14px;
+      font-size: 0.96rem;
+      font-weight: 800;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+
+    .helper-note {
+      text-align: center;
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+
+    .error-msg {
+      color: var(--red);
+      background: var(--red-soft);
+      border: 1px solid #fecaca;
+      padding: 9px 11px;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      margin-top: 8px;
+      display: none;
+    }
+
+    .error-msg.show {
+      display: block;
+    }
+
+    .closed-notice {
+      background: var(--red-soft);
+      border: 1px solid #fecaca;
+      color: var(--red);
+      padding: 12px;
+      border-radius: 12px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      margin: 10px 16px;
+      display: none;
+    }
+
+    .closed-notice.show {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== EASY EDIT CONFIG ==================== -->
+  <script>
+    const CONFIG = {
+      canteenName: "Gupta Canteen",
+      canteenTagline: "Campus Menu • Direct Hostel & Residence Delivery",
+      whatsappNumber: "919045680211", // Manager WhatsApp (91 + 10 digits, no + or spaces)
+      minOrderAmount: 60, // Minimum order amount in INR
+      openHour: 10, // 10:00 AM
+      closeHour: 22, // 10:00 PM (22:00)
+      hoursMode: "auto", // "auto" (checks 10 AM - 10 PM clock), "open" (force open), or "closed" (force closed)
+      trialLocked: false, // Set to true to lock ordering if 3-day trial ends without payment
+      trialLockTitle: "Ordering Temporarily Paused",
+      trialLockMessage: "The free trial period for this online menu has ended. Please contact the menu administrator to reactivate ordering.",
+      upiId: "paytm.s27n5dv@pty", // Swap with canteen UPI ID once approved
+      upiPayeeName: "Gupta Canteen",
+      upiNote: "Scan or download the QR above to pay in GPay / PhonePe / Paytm, then tap 'Confirm & Send Order on WhatsApp' and attach your payment screenshot."
+    };
+
+    const MENU_ITEMS = [
+      // PANEER
+      { id: "p1", category: "Paneer", name: "Shahi Paneer", desc: "Rich creamy tomato-cashew gravy", variants: [{ label: "Half", price: 150 }, { label: "Full", price: 250 }] },
+      { id: "p2", category: "Paneer", name: "Kadhai Paneer", desc: "Paneer tossed with bell peppers & kadhai masala", variants: [{ label: "Half", price: 130 }, { label: "Full", price: 220 }] },
+      { id: "p3", category: "Paneer", name: "Matar Paneer", desc: "Green peas & cottage cheese in spiced curry", variants: [{ label: "Half", price: 150 }, { label: "Full", price: 250 }] },
+      { id: "p4", category: "Paneer", name: "Kali Mirch Paneer", desc: "Aromatic black pepper paneer curry", variants: [{ label: "Half", price: 170 }, { label: "Full", price: 300 }] },
+      { id: "p5", category: "Paneer", name: "Paneer Do Pyaza", desc: "Double onion & paneer in savory gravy", variants: [{ label: "Half", price: 150 }, { label: "Full", price: 240 }] },
+      { id: "p6", category: "Paneer", name: "Handi Paneer", desc: "Slow-cooked handi style paneer gravy", variants: [{ label: "Half", price: 170 }, { label: "Full", price: 300 }] },
+      { id: "p7", category: "Paneer", name: "Mughlai Paneer", desc: "Royal Mughlai style rich paneer curry", variants: [{ label: "Half", price: 160 }, { label: "Full", price: 280 }] },
+      { id: "p8", category: "Paneer", name: "Palak Paneer", desc: "Cottage cheese cubes in smooth spinach gravy", variants: [{ label: "Half", price: 150 }, { label: "Full", price: 220 }] },
+      { id: "p9", category: "Paneer", name: "Paneer Bhurji", desc: "Spiced scrambled paneer with herbs", variants: [{ label: "Half", price: 160 }, { label: "Full", price: 300 }] },
+      { id: "p10", category: "Paneer", name: "Paneer Butter Masala", desc: "Classic buttery tomato paneer gravy", variants: [{ label: "Half", price: 150 }, { label: "Full", price: 250 }] },
+      { id: "p11", category: "Paneer", name: "Paneer Changezi", desc: "Tangy & spiced Changezi style paneer", variants: [{ label: "Half", price: 150 }, { label: "Full", price: 250 }] },
+      { id: "p12", category: "Paneer", name: "Paneer Pasanda", desc: "Stuffed rich gravy paneer delicacy", variants: [{ label: "Half", price: 160 }, { label: "Full", price: 300 }] },
+      { id: "p13", category: "Paneer", name: "Tawa Paneer", desc: "Tawa-seared paneer with masala spices", variants: [{ label: "Half", price: 170 }, { label: "Full", price: 300 }] },
+      { id: "p14", category: "Paneer", name: "Malai Paneer", desc: "Velvety cream & malai paneer curry", variants: [{ label: "Half", price: 190 }, { label: "Full", price: 340 }] },
+      { id: "p15", category: "Paneer", name: "Chilli Paneer", desc: "Indo-Chinese spicy chilli paneer", variants: [{ label: "Full", price: 200 }] },
+
+      // DAL & SABZI
+      { id: "d1", category: "Dal & Sabzi", name: "Dal Fry", desc: "Yellow lentils tempered with ghee & spices", variants: [{ label: "Full", price: 80 }] },
+      { id: "d2", category: "Dal & Sabzi", name: "Dal Tadka", desc: "Smoky spiced tadka lentils", variants: [{ label: "Full", price: 90 }] },
+      { id: "d3", category: "Dal & Sabzi", name: "Handi Dal", desc: "Slow-simmered handi lentils", variants: [{ label: "Full", price: 100 }] },
+      { id: "d4", category: "Dal & Sabzi", name: "Dal Makhani", desc: "Black lentils slow-cooked with butter & cream", variants: [{ label: "Half", price: 150 }, { label: "Full", price: 250 }] },
+      { id: "d5", category: "Dal & Sabzi", name: "Mix Veg", desc: "Seasonal mixed vegetables in homestyle gravy", variants: [{ label: "Half", price: 150 }, { label: "Full", price: 250 }] },
+      { id: "d6", category: "Dal & Sabzi", name: "Jeera Aloo", desc: "Potatoes tossed with cumin & mild spices", variants: [{ label: "Full", price: 90 }] },
+      { id: "d7", category: "Dal & Sabzi", name: "Dum Aloo Banarasi", desc: "Banarasi style spiced dum potatoes", variants: [{ label: "Full", price: 200 }] },
+      { id: "d8", category: "Dal & Sabzi", name: "Kashmiri Dum Aloo", desc: "Rich aromatic Kashmiri dum aloo", variants: [{ label: "Full", price: 160 }] },
+      { id: "d9", category: "Dal & Sabzi", name: "Veg Kofta", desc: "Vegetable dumplings in flavorful gravy", variants: [{ label: "Full", price: 180 }] },
+      { id: "d10", category: "Dal & Sabzi", name: "Malai Kofta", desc: "Soft paneer-veg kofta in creamy gravy", variants: [{ label: "Full", price: 250 }] },
+      { id: "d11", category: "Dal & Sabzi", name: "Rajma", desc: "Punjabi style red kidney beans curry", variants: [{ label: "Full", price: 100 }] },
+      { id: "d12", category: "Dal & Sabzi", name: "Punjabi Chole", desc: "Spiced chickpeas curry", variants: [{ label: "Full", price: 120 }] },
+
+      // TANDOORI SNACKS & MOMOS
+      { id: "t1", category: "Tandoori & Momos", name: "Soya Chaap (Tandoori)", desc: "Roasted tandoori soya chaap", variants: [{ label: "Full", price: 200 }] },
+      { id: "t2", category: "Tandoori & Momos", name: "Masala Chaap Gravy", desc: "Soya chaap in thick masala gravy", variants: [{ label: "Full", price: 260 }] },
+      { id: "t3", category: "Tandoori & Momos", name: "Butter Chaap", desc: "Buttery roasted soya chaap", variants: [{ label: "Full", price: 220 }] },
+      { id: "t4", category: "Tandoori & Momos", name: "Afghani Chaap", desc: "Creamy mild Afghani soya chaap", variants: [{ label: "Full", price: 240 }] },
+      { id: "t5", category: "Tandoori & Momos", name: "Achari Chaap", desc: "Tangy pickle-spiced soya chaap", variants: [{ label: "Full", price: 200 }] },
+      { id: "t6", category: "Tandoori & Momos", name: "Malai Chaap", desc: "Rich malai soya chaap snack", variants: [{ label: "Full", price: 250 }] },
+      { id: "t7", category: "Tandoori & Momos", name: "Paneer Tikka", desc: "Char-grilled spiced paneer cubes", variants: [{ label: "Full", price: 220 }] },
+      { id: "t8", category: "Tandoori & Momos", name: "Achari Paneer Tikka", desc: "Tangy achari masala paneer tikka", variants: [{ label: "Full", price: 200 }] },
+      { id: "t9", category: "Tandoori & Momos", name: "Malai Paneer Tikka", desc: "Creamy malai marinated paneer tikka", variants: [{ label: "Full", price: 280 }] },
+      { id: "t10", category: "Tandoori & Momos", name: "Masala Paneer Tikka Gravy", desc: "Paneer tikka simmered in spicy gravy", variants: [{ label: "Full", price: 300 }] },
+      { id: "t11", category: "Tandoori & Momos", name: "Masala Momos", desc: "Spiced tossed momos", variants: [{ label: "Plate", price: 140 }] },
+      { id: "t12", category: "Tandoori & Momos", name: "Masala Momos Gravy", desc: "Momos served in spicy gravy", variants: [{ label: "Plate", price: 180 }] },
+      { id: "t13", category: "Tandoori & Momos", name: "Afghani Momos", desc: "Creamy Afghani style momos", variants: [{ label: "Plate", price: 160 }] },
+      { id: "t14", category: "Tandoori & Momos", name: "Kurkure Momos", desc: "Crispy crunchy fried momos", variants: [{ label: "Plate", price: 180 }] },
+      { id: "t15", category: "Tandoori & Momos", name: "Malai Momos", desc: "Rich creamy malai momos", variants: [{ label: "Plate", price: 200 }] },
+
+      // CHAAP GRAVY
+      { id: "c1", category: "Chaap Gravy", name: "Kaleji Chaap", desc: "Rich dark masala soya chaap gravy", variants: [{ label: "Half", price: 150 }, { label: "Full", price: 250 }] },
+      { id: "c2", category: "Chaap Gravy", name: "Soya Chaap Gravy", desc: "Classic spiced soya chaap curry", variants: [{ label: "Half", price: 140 }, { label: "Full", price: 220 }] },
+      { id: "c3", category: "Chaap Gravy", name: "Butter Chaap Gravy", desc: "Buttery tomato soya chaap gravy", variants: [{ label: "Half", price: 160 }, { label: "Full", price: 250 }] },
+      { id: "c4", category: "Chaap Gravy", name: "Masala Chaap Gravy", desc: "Thick masala soya chaap curry", variants: [{ label: "Half", price: 150 }, { label: "Full", price: 250 }] },
+      { id: "c5", category: "Chaap Gravy", name: "Kadhai Chaap", desc: "Kadhai spiced soya chaap with capsicum", variants: [{ label: "Half", price: 140 }, { label: "Full", price: 220 }] },
+      { id: "c6", category: "Chaap Gravy", name: "Afghani Chaap Gravy", desc: "Creamy Afghani soya chaap curry", variants: [{ label: "Half", price: 160 }, { label: "Full", price: 250 }] },
+      { id: "c7", category: "Chaap Gravy", name: "Malai Chaap Gravy", desc: "Velvety malai soya chaap curry", variants: [{ label: "Half", price: 180 }, { label: "Full", price: 280 }] },
+
+      // NOODLES
+      { id: "n1", category: "Noodles", name: "Veg Noodles", desc: "Wok-tossed vegetable hakka noodles", variants: [{ label: "Full", price: 80 }] },
+      { id: "n2", category: "Noodles", name: "Garlic Noodles", desc: "Aromatic roasted garlic noodles", variants: [{ label: "Full", price: 100 }] },
+      { id: "n3", category: "Noodles", name: "Paneer Noodles", desc: "Noodles tossed with paneer & veggies", variants: [{ label: "Full", price: 120 }] },
+      { id: "n4", category: "Noodles", name: "Schezwan Noodles", desc: "Fiery Schezwan spicy noodles", variants: [{ label: "Full", price: 120 }] },
+      { id: "n5", category: "Noodles", name: "Veg Manchurian", desc: "Crispy veg balls in Manchurian sauce", variants: [{ label: "Full", price: 120 }] },
+      { id: "n6", category: "Noodles", name: "Fried Rice Manchurian", desc: "Fried rice combo with veg Manchurian", variants: [{ label: "Full", price: 180 }] },
+
+      // ROTI & NAAN
+      { id: "b1", category: "Roti & Naan", name: "Tandoori Plain Roti", desc: "Fresh clay-oven plain roti", variants: [{ label: "1 Pc", price: 10 }] },
+      { id: "b2", category: "Roti & Naan", name: "Tandoori Butter Roti", desc: "Butter-brushed tandoori roti", variants: [{ label: "1 Pc", price: 15 }] },
+      { id: "b3", category: "Roti & Naan", name: "Plain Naan", desc: "Soft tandoori plain naan", variants: [{ label: "1 Pc", price: 40 }] },
+      { id: "b4", category: "Roti & Naan", name: "Butter Naan", desc: "Soft butter-topped tandoori naan", variants: [{ label: "1 Pc", price: 50 }] },
+      { id: "b5", category: "Roti & Naan", name: "Garlic Naan", desc: "Garlic & coriander topped naan", variants: [{ label: "1 Pc", price: 60 }] },
+      { id: "b6", category: "Roti & Naan", name: "Stuffed Naan", desc: "Spiced stuffed tandoori naan", variants: [{ label: "1 Pc", price: 80 }] },
+      { id: "b7", category: "Roti & Naan", name: "Missi Roti", desc: "Gram flour spiced tandoori roti", variants: [{ label: "1 Pc", price: 30 }] },
+
+      // RICE & RAITA
+      { id: "r1", category: "Rice & Raita", name: "Plain Rice", desc: "Steamed plain rice", variants: [{ label: "Half", price: 50 }, { label: "Full", price: 80 }] },
+      { id: "r2", category: "Rice & Raita", name: "Jeera Rice", desc: "Cumin tempered steamed rice", variants: [{ label: "Half", price: 60 }, { label: "Full", price: 100 }] },
+      { id: "r3", category: "Rice & Raita", name: "Fried Rice", desc: "Spiced vegetable fried rice", variants: [{ label: "Full", price: 120 }] },
+      { id: "r4", category: "Rice & Raita", name: "Veg Biryani", desc: "Aromatic spiced vegetable biryani", variants: [{ label: "Full", price: 100 }] },
+      { id: "r5", category: "Rice & Raita", name: "Handi Biryani", desc: "Slow-cooked handi vegetable biryani", variants: [{ label: "Full", price: 150 }] },
+      { id: "r6", category: "Rice & Raita", name: "Veg Pulao", desc: "Fragrant vegetable pulao", variants: [{ label: "Full", price: 150 }] },
+      { id: "r7", category: "Rice & Raita", name: "Matar Pulao", desc: "Green peas flavored pulao", variants: [{ label: "Full", price: 120 }] },
+      { id: "r8", category: "Rice & Raita", name: "Boondi Raita", desc: "Chilled yogurt with crisp boondi", variants: [{ label: "Half", price: 60 }, { label: "Full", price: 100 }] },
+      { id: "r9", category: "Rice & Raita", name: "Mix Raita", desc: "Chilled yogurt with chopped veggies", variants: [{ label: "Half", price: 80 }, { label: "Full", price: 150 }] },
+      { id: "r10", category: "Rice & Raita", name: "Pineapple Raita", desc: "Sweet & chilled pineapple raita", variants: [{ label: "Half", price: 100 }, { label: "Full", price: 180 }] },
+      { id: "r11", category: "Rice & Raita", name: "Mix Fruit Raita", desc: "Chilled yogurt with mixed fruits", variants: [{ label: "Half", price: 100 }, { label: "Full", price: 180 }] },
+
+      // COMBOS & THALIS
+      { id: "cb1", category: "Combos & Thalis", name: "Arhar Dal + Rice Combo", desc: "Homestyle Arhar dal served with rice", variants: [{ label: "Combo", price: 100 }] },
+      { id: "cb2", category: "Combos & Thalis", name: "Urad Rajma + Rice Combo", desc: "Urad & rajma served with steamed rice", variants: [{ label: "Combo", price: 120 }] },
+      { id: "cb3", category: "Combos & Thalis", name: "Rajma + Rice Combo", desc: "Classic Rajma curry with rice", variants: [{ label: "Combo", price: 120 }] },
+      { id: "cb4", category: "Combos & Thalis", name: "Chole + Rice Combo", desc: "Spiced Chole served with rice", variants: [{ label: "Combo", price: 120 }] },
+      { id: "cb5", category: "Combos & Thalis", name: "Amritsari Naan Combo", desc: "Amritsari Naan + Chole + Raita + Chutney", variants: [{ label: "Combo", price: 130 }] },
+      { id: "th1", category: "Combos & Thalis", name: "Sada Thali", desc: "Arhar Dal + Chole + Plain Rice + Raita + 4 Plain Roti", variants: [{ label: "Thali", price: 100 }] },
+      { id: "th2", category: "Combos & Thalis", name: "Special Thali", desc: "Dal Makhani + Kadhai Paneer + Raita + Jeera Rice + 4 Butter Roti", variants: [{ label: "Thali", price: 140 }] },
+      { id: "th3", category: "Combos & Thalis", name: "Deluxe Thali", desc: "Dal Makhani + Kadhai Paneer + Mix Veg + Veg Biryani + Raita + 4 Butter Roti", variants: [{ label: "Thali", price: 220 }] }
+    ];
+  </script>
+
+  <!-- ==================== UI STRUCTURE ==================== -->
+  <header class="header">
+    <div class="header-top">
+      <div>
+        <h1 class="brand-title" id="canteenTitle">Gupta Canteen</h1>
+        <p class="brand-sub" id="canteenSub">Campus Menu • Direct Hostel & Residence Delivery</p>
+      </div>
+      <div class="status-pill status-open" id="statusPill">
+        <span class="dot"></span>
+        <span id="statusText">Open Now</span>
+      </div>
+    </div>
+    <div class="min-banner">
+      <span>Hours: <strong>10:00 AM – 10:00 PM</strong></span>
+      <span>Min. Order: <strong id="minOrderDisplay">₹60</strong></span>
+    </div>
+  </header>
+
+  <section class="trial-lock-card" id="trialLockCard">
+    <div class="trial-lock-badge">Menu Status</div>
+    <h2 class="trial-lock-title" id="trialLockHeading">Ordering Temporarily Paused</h2>
+    <p class="trial-lock-text" id="trialLockBody"></p>
+  </section>
+
+  <div id="activeStorefront">
+    <div class="closed-notice" id="closedNotice">
+      Gupta Canteen is currently closed (Operating Hours: 10:00 AM – 10:00 PM). Please order during open hours.
+    </div>
+
+    <div class="controls">
+      <input
+        type="search"
+        id="searchInput"
+        class="search-box"
+        placeholder="Search paneer, thali, momos, naan, chole..."
+        autocomplete="off"
+      />
+    </div>
+
+    <div class="cat-bar" id="categoryBar"></div>
+
+    <main id="menuContainer" class="section-wrap"></main>
+  </div>
+
+  <!-- Sticky Cart Bar -->
+  <div class="cart-bar" id="cartBar">
+    <div>
+      <div class="cart-summary-title" id="cartTotalTitle">0 items • ₹0</div>
+      <div class="cart-summary-sub" id="cartMinHint">Add ₹60 more to place order</div>
+    </div>
+    <button class="checkout-open-btn" id="openCheckoutBtn" onclick="openCheckout()" disabled>
+      Review Order
+    </button>
+  </div>
+
+  <!-- Checkout & Final Confirmation Modal -->
+  <div class="modal-backdrop" id="checkoutModal">
+    <div class="modal-sheet">
+      <div class="modal-top">
+        <h2 class="modal-title">Confirm Your Order</h2>
+        <button class="close-btn" onclick="closeCheckout()" aria-label="Close">✕</button>
+      </div>
+
+      <!-- Selected Items -->
+      <div class="box-card">
+        <div class="box-header-row">
+          <span class="box-label-main">Selected Items</span>
+          <button type="button" class="clear-cart-btn" onclick="clearCart()">Clear All</button>
+        </div>
+        <div id="checkoutItemsList"></div>
+        <div class="total-summary-row">
+          <span>Total Amount</span>
+          <span id="checkoutGrandTotal">₹0</span>
+        </div>
+      </div>
+
+      <!-- Delivery & Student/Faculty Details -->
+      <div class="box-card">
+        <span class="box-label-main">Delivery & Customer Details</span>
+
+        <div class="field-group">
+          <label class="field-label" for="customerName">Your Name *</label>
+          <input type="text" id="customerName" class="input-control" placeholder="Enter your full name" />
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="deliveryLocation">Delivery Location *</label>
+          <select id="deliveryLocation" class="select-control" onchange="handleLocationChange()">
+            <option value="">-- Select Location --</option>
+            <option value="Girls Hostel">Girls Hostel</option>
+            <option value="Boys Hostel">Boys Hostel</option>
+            <option value="Common Nursing Hostel">Common Nursing Hostel</option>
+            <option value="Doctor Residence">Doctor Residence</option>
+            <option value="College Faculty">College Faculty</option>
+          </select>
+        </div>
+
+        <!-- Conditional Hostel Block Alphabet (Girls Hostel / Boys Hostel) -->
+        <div class="conditional-box" id="hostelBlockBox">
+          <label class="field-label" for="hostelBlockAlpha" id="hostelBlockLabel">Hostel Block Alphabet *</label>
+          <input
+            type="text"
+            id="hostelBlockAlpha"
+            class="input-control"
+            maxlength="4"
+            placeholder="Type block letter (e.g., A, B, C)"
+            oninput="this.value = this.value.toUpperCase()"
+          />
+        </div>
+
+        <!-- Conditional Flat Number (Doctor Residence / College Faculty) -->
+        <div class="conditional-box" id="flatNumberBox">
+          <label class="field-label" for="flatNumber" id="flatNumberLabel">Flat Number *</label>
+          <input type="text" id="flatNumber" class="input-control" placeholder="Enter flat number (e.g., Flat 204)" />
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="foodNote">Food Preference / Note (Optional)</label>
+          <input type="text" id="foodNote" class="input-control" placeholder="e.g., Less spicy, no onion, extra chutney" />
+        </div>
+      </div>
+
+      <!-- Payment Option -->
+      <div class="box-card">
+        <span class="box-label-main">Payment Option *</span>
+        <div class="pay-options">
+          <button type="button" class="pay-option-btn active" id="payCodBtn" onclick="selectPayment('Cash on Delivery')">
+            💵 Cash on Delivery
+          </button>
+          <button type="button" class="pay-option-btn" id="payUpiBtn" onclick="selectPayment('Online UPI')">
+            📱 Online UPI / QR
+          </button>
+        </div>
+
+        <div class="upi-box" id="upiDetailsBox">
+          <div class="upi-amount-banner">
+            <span>Pay Exact Total:</span>
+            <span id="upiExactAmount">₹0</span>
+          </div>
+
+          <div class="qr-card">
+            <div class="qr-card-header">Scan QR with any UPI App</div>
+            <div class="qr-canvas-holder" id="qrInlineHolder" onclick="openQrPopup()" title="Tap to enlarge QR"></div>
+            <div class="qr-action-row">
+              <button type="button" class="qr-secondary-btn" onclick="openQrPopup()">🔍 Enlarge QR</button>
+              <button type="button" class="qr-download-btn" onclick="downloadQrPng()">⬇ Download QR</button>
+            </div>
+          </div>
+
+          <div><strong>UPI ID:</strong></div>
+          <div class="upi-row">
+            <span id="upiIdText">paytm.s27n5dv@pty</span>
+            <button type="button" class="copy-btn" onclick="copyUpiId()">Copy</button>
+          </div>
+
+          <a id="upiIntentLink" href="#" class="upi-app-btn">
+            Open UPI App (PhonePe / GPay / Paytm)
+          </a>
+
+          <div id="upiNoteText" style="color: #4a353c;"></div>
+        </div>
+      </div>
+
+      <div class="error-msg" id="checkoutError"></div>
+
+      <button type="button" class="confirm-send-btn" onclick="sendOrderToWhatsApp()">
+        Confirm & Send Order on WhatsApp
+      </button>
+      <div class="helper-note">
+        Opens WhatsApp with your complete order summary — tap <strong>Send</strong> to place the order. Manager confirms after checking order/payment.
+      </div>
+    </div>
+  </div>
+
+  <!-- Enlarged QR Popup Lightbox -->
+  <div class="qr-lightbox" id="qrLightbox" onclick="handleLightboxBackdrop(event)">
+    <div class="qr-lightbox-card">
+      <div class="qr-lightbox-top">
+        <h3 class="qr-lightbox-title">Scan & Pay via UPI</h3>
+        <button type="button" class="close-btn" onclick="closeQrPopup()" aria-label="Close QR popup">✕</button>
+      </div>
+      <div class="qr-lightbox-box" id="qrPopupHolder"></div>
+      <div class="qr-lightbox-amt" id="qrLightboxAmount">Pay Exact Total: ₹0</div>
+      <div class="qr-lightbox-upi" id="qrLightboxUpi">UPI ID: paytm.s27n5dv@pty</div>
+      <button type="button" class="qr-download-btn" style="width:100%; padding:10px;" onclick="downloadQrPng()">
+        ⬇ Download QR Image to Gallery
+      </button>
+    </div>
+  </div>
+
+  <script>
+    let cart = {};
+    let activeCategory = "All";
+    let selectedPayment = "Cash on Delivery";
+
+    function isCanteenOpenNow() {
+      if (CONFIG.trialLocked) return false;
+      if (CONFIG.hoursMode === "open") return true;
+      if (CONFIG.hoursMode === "closed") return false;
+      const now = new Date();
+      const hour = now.getHours();
+      return hour >= CONFIG.openHour && hour < CONFIG.closeHour;
+    }
+
+    function init() {
+      document.getElementById("canteenTitle").textContent = CONFIG.canteenName;
+      document.title = `${CONFIG.canteenName} — Order Menu`;
+      document.getElementById("canteenSub").textContent = CONFIG.canteenTagline;
+      document.getElementById("minOrderDisplay").textContent = `₹${CONFIG.minOrderAmount}`;
+      document.getElementById("upiIdText").textContent = CONFIG.upiId;
+      document.getElementById("upiNoteText").textContent = CONFIG.upiNote;
+      document.getElementById("qrLightboxUpi").textContent = `UPI ID: ${CONFIG.upiId}`;
+
+      applyTrialLockUI();
+      updateOpenStatusUI();
+      renderCategories();
+      renderMenu();
+      updateCartBar();
+
+      document.getElementById("searchInput").addEventListener("input", renderMenu);
+      document.getElementById("checkoutModal").addEventListener("click", function (e) {
+        if (e.target === this) closeCheckout();
+      });
+    }
+
+    function applyTrialLockUI() {
+      const lockCard = document.getElementById("trialLockCard");
+      const storefront = document.getElementById("activeStorefront");
+      document.getElementById("trialLockHeading").textContent = CONFIG.trialLockTitle;
+      document.getElementById("trialLockBody").textContent = CONFIG.trialLockMessage;
+
+      if (CONFIG.trialLocked) {
+        cart = {};
+        lockCard.classList.add("show");
+        storefront.style.display = "none";
+        closeCheckout();
+      } else {
+        lockCard.classList.remove("show");
+        storefront.style.display = "block";
+      }
+    }
+
+    function updateOpenStatusUI() {
+      const statusPill = document.getElementById("statusPill");
+      const statusText = document.getElementById("statusText");
+      const closedNotice = document.getElementById("closedNotice");
+
+      if (CONFIG.trialLocked) {
+        statusPill.className = "status-pill status-closed";
+        statusText.textContent = "Paused";
+        closedNotice.classList.remove("show");
+        return;
+      }
+
+      const open = isCanteenOpenNow();
+      if (open) {
+        statusPill.className = "status-pill status-open";
+        statusText.textContent = "Open Now";
+        closedNotice.classList.remove("show");
+      } else {
+        statusPill.className = "status-pill status-closed";
+        statusText.textContent = "Closed • 10 AM–10 PM";
+        closedNotice.classList.add("show");
+      }
+    }
+
+    function buildUpiUri(subtotal) {
+      const cleanAmount = Number(subtotal || 0).toFixed(2);
+      return `upi://pay?pa=${encodeURIComponent(CONFIG.upiId)}&pn=${encodeURIComponent(CONFIG.upiPayeeName || CONFIG.canteenName)}&am=${encodeURIComponent(cleanAmount)}&cu=INR`;
+    }
+
+    function renderDynamicQr(subtotal) {
+      const upiUri = buildUpiUri(subtotal);
+      const inlineHolder = document.getElementById("qrInlineHolder");
+      const popupHolder = document.getElementById("qrPopupHolder");
+
+      inlineHolder.innerHTML = "";
+      popupHolder.innerHTML = "";
+
+      if (typeof QRCode !== "undefined") {
+        new QRCode(inlineHolder, {
+          text: upiUri,
+          width: 240,
+          height: 240,
+          colorDark: "#4a1525",
+          colorLight: "#ffffff",
+          correctLevel: QRCode.CorrectLevel.M
+        });
+        new QRCode(popupHolder, {
+          text: upiUri,
+          width: 280,
+          height: 280,
+          colorDark: "#4a1525",
+          colorLight: "#ffffff",
+          correctLevel: QRCode.CorrectLevel.M
+        });
+      } else {
+        const fallbackUrl = `https://api.qrserver.com/v1/create-qr-code/?size=280x280&data=${encodeURIComponent(upiUri)}`;
+        inlineHolder.innerHTML = `<img src="${fallbackUrl}" alt="UPI QR Code" crossorigin="anonymous" />`;
+        popupHolder.innerHTML = `<img src="${fallbackUrl}" alt="UPI QR Code" crossorigin="anonymous" />`;
+      }
+    }
+
+    function downloadQrPng() {
+      const { subtotal } = getCartDetails();
+      const canvas = document.querySelector("#qrPopupHolder canvas") || document.querySelector("#qrInlineHolder canvas");
+      const img = document.querySelector("#qrPopupHolder img") || document.querySelector("#qrInlineHolder img");
+
+      const exportCanvas = document.createElement("canvas");
+      exportCanvas.width = 420;
+      exportCanvas.height = 500;
+      const ctx = exportCanvas.getContext("2d");
+
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, exportCanvas.width, exportCanvas.height);
+
+      ctx.fillStyle = "#4a1525";
+      ctx.font = "bold 22px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(CONFIG.canteenName, 210, 42);
+
+      ctx.fillStyle = "#b47b22";
+      ctx.font = "bold 18px sans-serif";
+      ctx.fillText(`Pay Exact Amount: ₹${subtotal}`, 210, 72);
+
+      const drawQrSource = (sourceEl) => {
+        ctx.drawImage(sourceEl, 70, 95, 280, 280);
+        ctx.fillStyle = "#241218";
+        ctx.font = "600 15px sans-serif";
+        ctx.fillText(`UPI: ${CONFIG.upiId}`, 210, 412);
+        ctx.fillStyle = "#6b535b";
+        ctx.font = "13px sans-serif";
+        ctx.fillText("Scan using GPay, PhonePe, Paytm or any UPI App", 210, 442);
+
+        const dataUrl = exportCanvas.toDataURL("image/png");
+        const a = document.createElement("a");
+        a.href = dataUrl;
+        a.download = `Gupta-Canteen-QR-Rs${subtotal}.png`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+      };
+
+      if (canvas) {
+        drawQrSource(canvas);
+      } else if (img && img.complete) {
+        drawQrSource(img);
+      } else {
+        alert("Take a screenshot of the enlarged QR or copy the UPI ID to pay.");
+      }
+    }
+
+    function openQrPopup() {
+      const { subtotal } = getCartDetails();
+      renderDynamicQr(subtotal);
+      document.getElementById("qrLightboxAmount").textContent = `Pay Exact Total: ₹${subtotal}`;
+      document.getElementById("qrLightbox").classList.add("open");
+    }
+
+    function closeQrPopup() {
+      document.getElementById("qrLightbox").classList.remove("open");
+    }
+
+    function handleLightboxBackdrop(e) {
+      if (e.target === document.getElementById("qrLightbox")) {
+        closeQrPopup();
+      }
+    }
+
+    function getCategories() {
+      const set = new Set(["All"]);
+      MENU_ITEMS.forEach(item => set.add(item.category));
+      return Array.from(set);
+    }
+
+    function renderCategories() {
+      const bar = document.getElementById("categoryBar");
+      const cats = getCategories();
+      bar.innerHTML = cats.map(cat => `
+        <button
+          type="button"
+          class="cat-btn ${cat === activeCategory ? "active" : ""}"
+          onclick="selectCategory('${cat.replace(/'/g, "\\'")}')"
+        >${cat}</button>
+      `).join("");
+    }
+
+    function selectCategory(cat) {
+      activeCategory = cat;
+      renderCategories();
+      renderMenu();
+    }
+
+    function getQty(key) {
+      return cart[key] || 0;
+    }
+
+    function changeQty(key, delta) {
+      if (CONFIG.trialLocked) return;
+      if (!isCanteenOpenNow() && delta > 0) {
+        alert(`${CONFIG.canteenName} is open from 10:00 AM to 10:00 PM.`);
+        return;
+      }
+      const next = (cart[key] || 0) + delta;
+      if (next <= 0) {
+        delete cart[key];
+      } else {
+        cart[key] = next;
+      }
+      renderMenu();
+      updateCartBar();
+      if (document.getElementById("checkoutModal").classList.contains("open")) {
+        renderCheckoutItems();
+      }
+    }
+
+    function clearCart() {
+      cart = {};
+      renderMenu();
+      updateCartBar();
+      closeCheckout();
+    }
+
+    function renderMenu() {
+      const container = document.getElementById("menuContainer");
+      const query = (document.getElementById("searchInput").value || "").trim().toLowerCase();
+
+      const filtered = MENU_ITEMS.filter(item => {
+        const matchesCat = activeCategory === "All" || item.category === activeCategory;
+        const matchesQuery =
+          !query ||
+          item.name.toLowerCase().includes(query) ||
+          item.category.toLowerCase().includes(query) ||
+          item.desc.toLowerCase().includes(query);
+        return matchesCat && matchesQuery;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="box-card" style="text-align:center; padding:24px;">
+            <div style="font-weight:800; margin-bottom:4px;">No items found</div>
+            <div style="font-size:0.82rem; color:var(--muted);">Try searching another dish or choose "All".</div>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = `
+        <div class="section-heading">
+          <span>${activeCategory === "All" ? "Full Menu" : activeCategory}</span>
+          <span class="section-count">${filtered.length} items</span>
+        </div>
+        ${filtered.map(item => `
+          <div class="item-card">
+            <div class="item-info">
+              <span class="item-cat-tag">${item.category}</span>
+              <h3 class="item-name">${item.name}</h3>
+              <p class="item-desc">${item.desc}</p>
+            </div>
+            <div class="variant-group">
+              ${item.variants.map((v, idx) => {
+                const key = `${item.id}__${idx}`;
+                const qty = getQty(key);
+                const showVariantLabel = item.variants.length > 1 || (v.label !== "Full" && v.label !== "1 Pc" && v.label !== "Combo" && v.label !== "Thali");
+                return `
+                  <div class="variant-row">
+                    ${showVariantLabel ? `<span class="variant-label">${v.label}</span>` : ""}
+                    <span class="price-text">₹${v.price}</span>
+                    ${qty === 0 ? `
+                      <button type="button" class="add-btn" onclick="changeQty('${key}', 1)">+ Add</button>
+                    ` : `
+                      <div class="qty-box">
+                        <button type="button" class="qty-btn" onclick="changeQty('${key}', -1)">−</button>
+                        <span class="qty-num">${qty}</span>
+                        <button type="button" class="qty-btn" onclick="changeQty('${key}', 1)">+</button>
+                      </div>
+                    `}
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          </div>
+        `).join("")}
+      `;
+    }
+
+    function getCartDetails() {
+      const lines = [];
+      let totalItems = 0;
+      let subtotal = 0;
+
+      Object.keys(cart).forEach(key => {
+        const qty = cart[key];
+        if (!qty || qty <= 0) return;
+        const [itemId, idxStr] = key.split("__");
+        const item = MENU_ITEMS.find(m => m.id === itemId);
+        const variant = item && item.variants[Number(idxStr)];
+        if (!item || !variant) return;
+
+        const lineTotal = variant.price * qty;
+        totalItems += qty;
+        subtotal += lineTotal;
+        lines.push({
+          key,
+          name: item.name,
+          variantLabel: variant.label,
+          showVariant: item.variants.length > 1,
+          unitPrice: variant.price,
+          qty,
+          lineTotal
+        });
+      });
+
+      return { lines, totalItems, subtotal };
+    }
+
+    function updateCartBar() {
+      const cartBar = document.getElementById("cartBar");
+      if (CONFIG.trialLocked) {
+        cartBar.classList.remove("visible");
+        return;
+      }
+
+      const { totalItems, subtotal } = getCartDetails();
+      const titleEl = document.getElementById("cartTotalTitle");
+      const hintEl = document.getElementById("cartMinHint");
+      const openBtn = document.getElementById("openCheckoutBtn");
+
+      if (totalItems === 0) {
+        cartBar.classList.remove("visible");
+        return;
+      }
+
+      cartBar.classList.add("visible");
+      titleEl.textContent = `${totalItems} ${totalItems === 1 ? "item" : "items"} • ₹${subtotal}`;
+
+      if (!isCanteenOpenNow()) {
+        hintEl.textContent = "Canteen closed (10:00 AM – 10:00 PM)";
+        hintEl.className = "cart-summary-sub warn";
+        openBtn.disabled = true;
+        return;
+      }
+
+      if (subtotal < CONFIG.minOrderAmount) {
+        const diff = CONFIG.minOrderAmount - subtotal;
+        hintEl.textContent = `Add ₹${diff} more (Min. ₹${CONFIG.minOrderAmount})`;
+        hintEl.className = "cart-summary-sub warn";
+        openBtn.disabled = true;
+      } else {
+        hintEl.textContent = `Minimum ₹${CONFIG.minOrderAmount} met • Ready to order`;
+        hintEl.className = "cart-summary-sub";
+        openBtn.disabled = false;
+      }
+    }
+
+    function updateUpiHelpers(subtotal) {
+      document.getElementById("upiExactAmount").textContent = `₹${subtotal}`;
+      document.getElementById("qrLightboxAmount").textContent = `Pay Exact Total: ₹${subtotal}`;
+      renderDynamicQr(subtotal);
+
+      const upiUrl = buildUpiUri(subtotal);
+      const linkEl = document.getElementById("upiIntentLink");
+      linkEl.href = upiUrl;
+      linkEl.onclick = function () {
+        setTimeout(function () {
+          if (document.visibilityState === "visible") {
+            copyUpiId();
+          }
+        }, 1200);
+      };
+    }
+
+    function openCheckout() {
+      if (CONFIG.trialLocked) return;
+      const { totalItems, subtotal } = getCartDetails();
+      if (!isCanteenOpenNow() || totalItems === 0 || subtotal < CONFIG.minOrderAmount) return;
+      hideError();
+      renderCheckoutItems();
+      document.getElementById("checkoutModal").classList.add("open");
+    }
+
+    function closeCheckout() {
+      document.getElementById("checkoutModal").classList.remove("open");
+    }
+
+    function renderCheckoutItems() {
+      const { lines, subtotal } = getCartDetails();
+      const listEl = document.getElementById("checkoutItemsList");
+      const totalEl = document.getElementById("checkoutGrandTotal");
+
+      if (lines.length === 0) {
+        closeCheckout();
+        return;
+      }
+
+      listEl.innerHTML = lines.map(line => `
+        <div class="cart-line">
+          <div>
+            <strong>${line.name}</strong>${line.showVariant ? ` (${line.variantLabel})` : ""}
+            <div style="font-size:0.74rem; color:var(--muted);">₹${line.unitPrice} × ${line.qty}</div>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <strong>₹${line.lineTotal}</strong>
+            <div class="qty-box">
+              <button type="button" class="qty-btn" onclick="changeQty('${line.key}', -1)">−</button>
+              <span class="qty-num">${line.qty}</span>
+              <button type="button" class="qty-btn" onclick="changeQty('${line.key}', 1)">+</button>
+            </div>
+          </div>
+        </div>
+      `).join("");
+
+      totalEl.textContent = `₹${subtotal}`;
+      updateUpiHelpers(subtotal);
+    }
+
+    function handleLocationChange() {
+      const loc = document.getElementById("deliveryLocation").value;
+      const hostelBox = document.getElementById("hostelBlockBox");
+      const hostelLabel = document.getElementById("hostelBlockLabel");
+      const hostelInput = document.getElementById("hostelBlockAlpha");
+
+      const flatBox = document.getElementById("flatNumberBox");
+      const flatLabel = document.getElementById("flatNumberLabel");
+      const flatInput = document.getElementById("flatNumber");
+
+      hostelBox.classList.remove("show");
+      flatBox.classList.remove("show");
+
+      if (loc === "Girls Hostel" || loc === "Boys Hostel") {
+        hostelBox.classList.add("show");
+        hostelLabel.textContent = `${loc} — Block Alphabet *`;
+        hostelInput.placeholder = "Type block letter (e.g., A, B, C)";
+        flatInput.value = "";
+      } else if (loc === "Doctor Residence" || loc === "College Faculty") {
+        flatBox.classList.add("show");
+        flatLabel.textContent = loc === "College Faculty"
+          ? "College Faculty — Flat / Cabin Number *"
+          : "Doctor Residence — Flat Number *";
+        flatInput.placeholder = loc === "College Faculty"
+          ? "Enter flat or cabin number"
+          : "Enter flat number (e.g., Flat 204)";
+        hostelInput.value = "";
+      } else {
+        hostelInput.value = "";
+        flatInput.value = "";
+      }
+    }
+
+    function selectPayment(mode) {
+      selectedPayment = mode;
+      const isUpi = mode === "Online UPI";
+      document.getElementById("payCodBtn").classList.toggle("active", !isUpi);
+      document.getElementById("payUpiBtn").classList.toggle("active", isUpi);
+      document.getElementById("upiDetailsBox").classList.toggle("show", isUpi);
+      const { subtotal } = getCartDetails();
+      updateUpiHelpers(subtotal);
+      if (isUpi) {
+        openQrPopup();
+      }
+    }
+
+    function copyUpiId() {
+      const upi = CONFIG.upiId;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(upi).then(() => alert(`Copied UPI ID: ${upi}`)).catch(() => prompt("Copy UPI ID:", upi));
+      } else {
+        prompt("Copy UPI ID:", upi);
+      }
+    }
+
+    function showError(msg) {
+      const el = document.getElementById("checkoutError");
+      el.textContent = msg;
+      el.classList.add("show");
+    }
+
+    function hideError() {
+      const el = document.getElementById("checkoutError");
+      el.textContent = "";
+      el.classList.remove("show");
+    }
+
+    function generateOrderId() {
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, "0");
+      const mm = String(now.getMinutes()).padStart(2, "0");
+      const sec = String(now.getSeconds()).padStart(2, "0");
+      return `GC-${hh}${mm}-${sec}`;
+    }
+
+    function sendOrderToWhatsApp() {
+      hideError();
+      if (CONFIG.trialLocked) {
+        showError(CONFIG.trialLockMessage);
+        return;
+      }
+
+      const { lines, subtotal } = getCartDetails();
+
+      if (!isCanteenOpenNow()) {
+        showError(`${CONFIG.canteenName} is open from 10:00 AM to 10:00 PM.`);
+        return;
+      }
+
+      if (lines.length === 0 || subtotal < CONFIG.minOrderAmount) {
+        showError(`Minimum order amount is ₹${CONFIG.minOrderAmount}.`);
+        return;
+      }
+
+      const name = (document.getElementById("customerName").value || "").trim();
+      const loc = document.getElementById("deliveryLocation").value;
+      const blockAlpha = (document.getElementById("hostelBlockAlpha").value || "").trim().toUpperCase();
+      const flatNo = (document.getElementById("flatNumber").value || "").trim();
+      const note = (document.getElementById("foodNote").value || "").trim();
+
+      if (!name) {
+        showError("Please enter your name.");
+        return;
+      }
+
+      if (!loc) {
+        showError("Please select your delivery location.");
+        return;
+      }
+
+      const isHostelWithBlock = loc === "Girls Hostel" || loc === "Boys Hostel";
+      const needsFlat = loc === "Doctor Residence" || loc === "College Faculty";
+
+      if (isHostelWithBlock && !blockAlpha) {
+        showError(`Please enter your ${loc} Block alphabet (e.g., A, B).`);
+        return;
+      }
+
+      if (needsFlat && !flatNo) {
+        showError(`Please enter your Flat Number for ${loc}.`);
+        return;
+      }
+
+      let locationText = loc;
+      if (isHostelWithBlock) {
+        locationText = `${loc} — Block ${blockAlpha}`;
+      } else if (needsFlat) {
+        locationText = `${loc} — Flat No: ${flatNo}`;
+      }
+
+      const orderId = generateOrderId();
+
+      const itemsFormatted = lines
+        .map(l => `• ${l.name}${l.showVariant ? ` (${l.variantLabel})` : ""} x${l.qty} = ₹${l.lineTotal}`)
+        .join("\n");
+
+      const message =
+`*${CONFIG.canteenName.toUpperCase()} — NEW ORDER*
+*Order ID:* #${orderId}
+*Name:* ${name}
+*Delivery To:* ${locationText}
+*Payment Mode:* ${selectedPayment}${selectedPayment === "Online UPI" ? `\n*UPI ID:* ${CONFIG.upiId}` : ""}${note ? `\n*Note:* ${note}` : ""}
+
+*Order Items:*
+${itemsFormatted}
+
+*Total Bill:* ₹${subtotal}
+${selectedPayment === "Online UPI" ? "\n_(Note: Customer will attach UPI payment screenshot in chat)_" : ""}
+_Please confirm order status after checking details._`;
+
+      const cleanPhone = CONFIG.whatsappNumber.replace(/\D/g, "");
+      const waUrl = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(message)}`;
+      window.open(waUrl, "_blank");
+    }
+
+    init();
+  </script>
+</body>
+</html>
